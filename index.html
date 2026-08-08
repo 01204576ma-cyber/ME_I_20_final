@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="前方エリア">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#edf3f3">
+
+<link rel="manifest" href="./manifest.json">
+
+<title>前方エリア</title>
+
+<style>
+:root {
+  /* ME:Iの透明ボタン位置（home_middle.JPG基準） */
+  --button-top: 78%;
+  --button-left: 4%;
+  --button-width: 92%;
+  --button-height: 7%;
+
+  --page-background: #edf3f3;
+  --top-height: 0px;
+  --bottom-height: 0px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--page-background);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--page-background);
+}
+
+/* 真ん中だけスクロール */
+.scroll-area {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--page-background);
+
+  /* 固定画像と重ならないように自動調整 */
+  padding-top: var(--top-height);
+  padding-bottom: var(--bottom-height);
+}
+
+.scroll-content {
+  position: relative;
+  width: 100%;
+}
+
+.middle-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ME:I透明ボタン */
+.ticket-link {
+  position: absolute;
+  top: var(--button-top);
+  left: var(--button-left);
+  width: var(--button-width);
+  height: var(--button-height);
+  z-index: 20;
+  display: block;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ボタン位置確認用。必要な時だけコメントを外す */
+/*
+.ticket-link {
+  background: rgba(255, 0, 0, 0.25);
+  outline: 2px solid red;
+}
+*/
+
+/* 上固定 */
+.top-fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  pointer-events: none;
+  background: var(--page-background);
+}
+
+.top-fixed img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 下固定 */
+.bottom-fixed {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  z-index: 100;
+  pointer-events: none;
+  background: transparent;
+}
+
+.bottom-fixed img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <main class="scroll-area" id="scrollArea">
+    <div class="scroll-content">
+
+      <img
+        class="middle-image"
+        src="./home_middle.JPG"
+        alt="前方エリア"
+        draggable="false"
+      >
+
+      <a
+        class="ticket-link"
+        href="./ticket.html"
+        aria-label="ME:Iの前方エリア優先入場券を表示"
+      ></a>
+
+    </div>
+  </main>
+
+  <header class="top-fixed" id="topFixed">
+    <img
+      id="topImage"
+      src="./home_top.JPG"
+      alt="前方エリア"
+      draggable="false"
+    >
+  </header>
+
+  <footer class="bottom-fixed" id="bottomFixed">
+    <img
+      id="bottomImage"
+      src="./home_bottom.JPG"
+      alt="メニュー"
+      draggable="false"
+    >
+  </footer>
+
+</div>
+
+<script>
+/*
+画像の実寸から、iPhone上での固定部分の高さを自動計算します。
+画像サイズを変更してもコードを書き換える必要はありません。
+*/
+function updateFixedHeights() {
+  const topImage = document.getElementById("topImage");
+  const bottomImage = document.getElementById("bottomImage");
+
+  const topHeight = topImage.getBoundingClientRect().height;
+  const bottomHeight = bottomImage.getBoundingClientRect().height;
+
+  document.documentElement.style.setProperty(
+    "--top-height",
+    `${topHeight}px`
+  );
+
+  document.documentElement.style.setProperty(
+    "--bottom-height",
+    `${bottomHeight}px`
+  );
+}
+
+const topImage = document.getElementById("topImage");
+const bottomImage = document.getElementById("bottomImage");
+
+topImage.addEventListener("load", updateFixedHeights);
+bottomImage.addEventListener("load", updateFixedHeights);
+window.addEventListener("resize", updateFixedHeights);
+window.addEventListener("orientationchange", updateFixedHeights);
+
+if (topImage.complete && bottomImage.complete) {
+  updateFixedHeights();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="前方エリア優先入場券">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+
+<link rel="manifest" href="./manifest.json">
+
+<title>前方エリア優先入場券</title>
+
+<style>
+:root {
+  /*
+  時計の位置・大きさ調整
+  ticket_middle.jpg全体を基準にした割合です。
+
+  上下位置：
+  --clock-top を大きくすると下へ、小さくすると上へ
+
+  左右位置：
+  --clock-left を大きくすると右へ、小さくすると左へ
+
+  文字サイズ：
+  --clock-size を変更
+  */
+  --clock-top: 39.1%;
+  --clock-left: 50%;
+--clock-size: clamp(30px, 7.8vw, 54px);
+
+  /*
+  上固定画像の×ボタン位置
+  */
+  --close-top: 12%;
+  --close-right: 3%;
+  --close-width: 16%;
+  --close-height: 76%;
+
+  --page-background: #ffffff;
+  --ticket-top-height: 0px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--page-background);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--page-background);
+}
+
+/* 真ん中だけスクロール */
+.ticket-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--page-background);
+
+  /* 固定ヘッダーの高さを自動で空ける */
+  padding-top: var(--ticket-top-height);
+}
+
+.ticket-content {
+  position: relative;
+  width: 100%;
+}
+
+.ticket-middle-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* PASS部分に重ねる現在時刻 */
+.live-clock {
+  position: absolute;
+  top: var(--clock-top);
+  left: var(--clock-left);
+  transform: translate(-50%, -50%);
+
+  width: 94%;
+  margin: 0;
+  text-align: center;
+  white-space: nowrap;
+
+  color: #ffffff;
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-size: var(--clock-size);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* 上固定 */
+.ticket-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  background: var(--page-background);
+}
+
+.ticket-top img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 画像の×ボタン上に重ねる透明リンク */
+.close-link {
+  position: absolute;
+  top: var(--close-top);
+  right: var(--close-right);
+  width: var(--close-width);
+  height: var(--close-height);
+  z-index: 110;
+  display: block;
+  background: transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ×ボタン位置確認用。必要な時だけコメントを外す */
+/*
+.close-link {
+  background: rgba(255, 0, 0, 0.25);
+  outline: 2px solid red;
+}
+*/
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <main class="ticket-scroll">
+    <div class="ticket-content">
+
+      <img
+        class="ticket-middle-image"
+        src="./ticket_middle.jpg"
+        alt="ME:I 前方エリア優先入場券"
+        draggable="false"
+      >
+
+      <div
+        class="live-clock"
+        id="liveClock"
+        aria-label="現在時刻"
+      ></div>
+
+    </div>
+  </main>
+
+  <header class="ticket-top" id="ticketTop">
+    <img
+      id="ticketTopImage"
+      src="./ticket_top.JPG"
+      alt="前方エリア優先入場券"
+      draggable="false"
+    >
+
+    <a
+      class="close-link"
+      href="./index.html"
+      aria-label="前方エリア一覧へ戻る"
+    ></a>
+  </header>
+
+</div>
+
+<script>
+/*
+固定ヘッダーの高さを、画像の実寸から自動計算します。
+ticket_top.JPGを差し替えても、原則コード変更は不要です。
+*/
+function updateTicketTopHeight() {
+  const image = document.getElementById("ticketTopImage");
+  const height = image.getBoundingClientRect().height;
+
+  document.documentElement.style.setProperty(
+    "--ticket-top-height",
+    `${height}px`
+  );
+}
+
+const ticketTopImage = document.getElementById("ticketTopImage");
+
+ticketTopImage.addEventListener("load", updateTicketTopHeight);
+window.addEventListener("resize", updateTicketTopHeight);
+window.addEventListener("orientationchange", updateTicketTopHeight);
+
+if (ticketTopImage.complete) {
+  updateTicketTopHeight();
+}
+
+/*
+現在時刻を「8.9 18:00:42.47」の1行で表示します。
+最後の2桁は100分の1秒です。
+*/
+function updateClock() {
+  const now = new Date();
+
+  const month = now.getMonth() + 1;
+  const day = now.getDate();
+
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  const seconds = String(now.getSeconds()).padStart(2, "0");
+  const centiseconds = String(
+    Math.floor(now.getMilliseconds() / 10)
+  ).padStart(2, "0");
+
+  document.getElementById("liveClock").textContent =
+    `${month}.${day} ${hours}:${minutes}:${seconds}.${centiseconds}`;
+}
+
+updateClock();
+setInterval(updateClock, 10);
+</script>
+
+</body>
+</html>
